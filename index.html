@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمون‌یار</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#263b57">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;max-width:920px;margin:auto;background:#f4f3ef;color:#202938;font-family:Tahoma,Arial,sans-serif;position:relative}
+body::before{content:"∫ f(x) dx     E=mc²     a²+b²=c²     F=ma     √(x²+y²)     Δv/Δt     πr²     sin²θ+cos²θ=1";position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow:hidden;font-family:Georgia,serif;font-size:clamp(22px,4vw,42px);line-height:3.2;letter-spacing:5px;color:#52769a;opacity:.075;transform:rotate(-18deg);padding:8vw}
+body>header,body>section{position:relative;z-index:1}
+header,.panel{background:white;border:1px solid #e4e1d9;border-radius:16px;padding:17px;margin:12px 0}
+h1{font-size:25px;margin:0 0 5px}h2{font-size:18px;margin:0 0 13px}.muted,small{color:#667085}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.subj{background:#fff;border:1px solid #dfe3e8;border-radius:12px;padding:15px;text-align:center;cursor:pointer;font:inherit;color:#25364a}
+.subj.active{border:2px solid #3475b9;background:#f0f6ff}.subj b{display:block;font-size:17px;margin-bottom:5px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{display:block;font-size:13px;margin:8px 0 5px}
+input[type=number],select{padding:11px;border:1px solid #cfd4dc;border-radius:9px;font-size:16px;background:white}
+input[type=number]{width:125px}select{min-width:145px}
+button{border:0;border-radius:10px;padding:12px 16px;background:#245c9b;color:#fff;font-size:15px;cursor:pointer}
+button.secondary{background:#e8edf4;color:#20354e}
+#questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:14px}
+.q{background:#fafafa;border:1px solid #e7e7e7;border-radius:10px;padding:10px}.qhead{font-weight:bold;margin-bottom:8px}
+.opts{display:flex;gap:12px;flex-wrap:wrap}.opts label{margin:0;display:flex;gap:4px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#f5f7fa;border-radius:10px;padding:12px;text-align:center}
+.stat b{font-size:22px;display:block;margin-bottom:4px}.good{color:#16834a}.bad{color:#bd3434}
+.notice{background:#fff8e6;border:1px solid #f1dfaa;border-radius:10px;padding:11px;line-height:1.9}
+.status{background:#f4f7fb;border-radius:10px;padding:10px;line-height:1.9;margin-top:10px}
+@media(max-width:520px){body{padding:9px}.stats{grid-template-columns:repeat(2,1fr)}}
+
+.bank-entry{border:1px solid #d9e2ef;background:#f8fbff;border-radius:13px;padding:13px;margin-top:12px}
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:12px}
+.bank-q{background:#fff;border:1px solid #dce3ec;border-radius:10px;padding:10px}
+.bank-q.active{border:2px solid #245c9b;background:#f0f6ff}
+.bank-q.done{border-color:#9ac8aa}
+.bank-qhead{display:flex;justify-content:space-between;align-items:center;font-weight:bold;margin-bottom:8px}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keybtn{padding:12px 4px;font-size:19px;font-weight:bold;background:#e8eef7;color:#183858;border:1px solid #cbd7e6;touch-action:manipulation}
+.keybtn.chosen{background:#245c9b;color:white;border-color:#245c9b}
+.skipbtn{margin-top:7px;width:100%;padding:7px;background:#f1f2f4;color:#344054;font-size:12px}
+.bank-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bank-progress{font-weight:bold;margin-top:10px}
+.sequence-keypad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px;max-width:430px}
+.sequence-key{padding:11px 6px;background:#e8eef7;color:#183858;border:1px solid #cbd7e6;font-size:17px;font-weight:bold;touch-action:manipulation}
+.sequence-action{grid-column:span 2;font-size:13px;background:#f1f3f6;color:#344054}
+.sequence-skip{grid-column:1/-1;background:#edf5ee;color:#245b37;border-color:#c8dfcd}
+#bankSequence{width:100%;min-height:44px;background:#fff;cursor:default}
+@media(max-width:520px){.bank-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.keybtn{padding:14px 3px}.sequence-keypad{max-width:none}.sequence-key{padding:13px 4px}}
+</style></head>
+<body>
+<header><h1>آزمون‌یار</h1><div class="muted">انتخاب درس، فصل، بازه تست و تصحیح خودکار</div></header>
+<section class="panel">
+<h2>۱. انتخاب درس</h2>
+<div class="subjects" id="subjects">
+<button class="subj active" data-sub="هندسه"><b>هندسه</b><small>کلید موقت: تست ۱ تا ۱۰۰</small></button>
+<button class="subj" data-sub="حسابان"><b>حسابان</b><small>۵ فصل دریافت شده</small></button>
+<button class="subj" data-sub="شیمی"><b>شیمی</b><small>۳ فصل دریافت شده</small></button>
+<button class="subj" data-sub="فیزیک"><b>فیزیک</b><small>در انتظار پاسخنامه</small></button>
+</div>
+</section>
+<section class="panel" id="bankManager">
+<h2>مدیریت بانک پاسخنامه</h2>
+<p class="muted">پاسخ‌های کتاب را یک‌بار وارد کن تا آزمون‌یار در تصحیح آزمون‌ها از آن‌ها استفاده کند.</p>
+<div class="row">
+  <div><label for="bankSubject">درس</label><select id="bankSubject"></select></div>
+  <div><label for="bankChapter">فصل / بخش</label><select id="bankChapter"></select></div>
+  <div><label for="bankStart">از تست</label><input id="bankStart" type="number" min="1" value="1"></div>
+  <div><label for="bankEnd">تا تست</label><input id="bankEnd" type="number" min="1" value="20"></div>
+  <button id="buildBankGrid">ساخت صفحه ورود</button>
+</div>
+<div class="notice" style="margin-top:12px">
+  برای هر تست فقط یکی از چهار کلید ۱ تا ۴ را لمس کن. پس از انتخاب، تمرکز به تست بعدی می‌رود. اگر تستی در پاسخنامه بدون گزینه است، «بدون پاسخ» را بزن.
+</div>
+<div class="bank-entry">
+  <strong>روش دوم: ورود سریع با رشتهٔ پاسخ‌ها</strong>
+  <p class="muted">مثلاً برای تست‌های ۱ تا ۶ بنویس: ۱۳۴۲۳۱. فقط ارقام ۱ تا ۴ پذیرفته می‌شوند. برای تست بدون پاسخ از خط تیره (-) استفاده کن.</p>
+  <div class="row">
+    <div style="flex:1;min-width:220px">
+      <label for="bankSequence">پاسخ‌ها به ترتیب</label>
+      <input id="bankSequence" type="text" inputmode="none" autocomplete="off" readonly aria-label="رشته پاسخ‌ها؛ با صفحه‌کلید داخل سایت تکمیل کنید" placeholder="با دکمه‌های زیر وارد کنید">
+      <div id="sequenceKeypad" class="sequence-keypad" aria-label="صفحه‌کلید ورود رشته پاسخ">
+        <button type="button" class="sequence-key" data-sequence-key="1">۱</button>
+        <button type="button" class="sequence-key" data-sequence-key="2">۲</button>
+        <button type="button" class="sequence-key" data-sequence-key="3">۳</button>
+        <button type="button" class="sequence-key" data-sequence-key="4">۴</button>
+        <button type="button" class="sequence-key sequence-action" data-sequence-action="backspace">پاک‌کردن آخرین رقم</button>
+        <button type="button" class="sequence-key sequence-action" data-sequence-action="clear">پاک‌کردن کل رشته</button>
+        <button type="button" class="sequence-key sequence-action sequence-skip" data-sequence-action="skip">ثبت «بدون پاسخ»</button>
+      </div>
+    </div>
+    <button id="applyBankSequence" type="button">اعمال رشته به تست‌ها</button>
+  </div>
+  <div id="sequenceStatus" class="status">ابتدا بازهٔ تست را بساز، سپس پاسخ‌ها را پشت سر هم وارد کن.</div>
+</div>
+<div id="bankProgress" class="bank-progress">هنوز صفحه ورود ساخته نشده است.</div>
+<div id="bankGrid" class="bank-grid"></div>
+<div class="bank-tools">
+  <button id="saveBank">ذخیره در بانک پاسخنامه</button>
+  <button class="secondary" id="clearBankGrid">پاک کردن انتخاب‌ها</button>
+  <button class="secondary" id="exportBank">پشتیبان‌گیری از بانک (JSON)</button>
+  <button class="secondary" id="importBank">بازیابی بانک</button>
+  <input id="importBankFile" type="file" accept="application/json,.json" hidden>
+</div>
+<div id="bankSaveStatus" class="status">اطلاعات فقط پس از زدن «ذخیره در بانک پاسخنامه» ثبت می‌شوند.</div>
+</section>
+<section class="panel">
+<h2>۲. انتخاب فصل و بازه تست</h2>
+<div class="row">
+<div id="chapterWrap"><label for="chapter">فصل</label><select id="chapter"></select></div>
+<div><label for="start">از تست</label><input id="start" type="number" min="1" value="1"></div>
+<div><label for="end">تا تست</label><input id="end" type="number" min="1" value="20"></div>
+<button id="make">ساخت پاسخ‌برگ</button>
+</div>
+<div class="status" id="bankinfo"></div>
+<div id="questions"></div>
+<div style="margin-top:14px"><button id="grade">تصحیح آزمون</button> <button class="secondary" id="clear">پاک کردن پاسخ‌ها</button></div>
+</section>
+<section class="panel" id="result" hidden>
+<h2>۳. کارنامه</h2>
+<div class="stats">
+<div class="stat"><b class="good" id="correct">۰</b><small>درست</small></div>
+<div class="stat"><b class="bad" id="wrong">۰</b><small>غلط</small></div>
+<div class="stat"><b id="blank">۰</b><small>نزده</small></div>
+<div class="stat"><b id="percent">۰٪</b><small>درصد با نمره منفی</small></div>
+</div><p id="details" class="muted"></p>
+</section>
+<section class="panel">
+<h2>وضعیت ورود پاسخنامه‌ها</h2>
+<div class="notice">
+<ul>
+<li><b>هندسه:</b> کلیدهای ۱ تا ۱۰۰ از نسخه قبلی حفظ شده‌اند؛ هنوز نیازمند تطبیق نهایی با اصل پاسخنامه‌اند.</li>
+<li><b>حسابان:</b> تصاویر پاسخنامه دریافت شده؛ ۵ فصل ثبت شده‌اند. آزمون ۲۰سؤالی پایان هر فصل طبق درخواست حذف شده است؛ گزینه‌ها هنوز وارد نشده‌اند.</li>
+<li><b>شیمی فصل ۱:</b> کلید تست‌های ۱ تا ۶۱ از تصویر قرمز اول استخراج و وارد شده است. ادامهٔ فصل ۱، فصل ۲ و فصل ۳ هنوز وارد نشده‌اند.</li>
+<li><b>فیزیک:</b> بعداً پس از دریافت پاسخنامه اضافه می‌شود.</li>
+<li><b>آمار و احتمال:</b> فعلاً از برنامه حذف شده است.</li>
+</ul>
+فقط بازه‌هایی که کلیدشان وارد شده قابل ساخت هستند؛ بازه‌های ناقص یا واردنشده فعال نمی‌شوند.
+</div>
+</section>
+<script>
+const banks = {"هندسه": {"کلید فعلی": {"1": 2, "2": 1, "3": 2, "4": 4, "5": 3, "6": 3, "7": 1, "8": 1, "9": 2, "10": 2, "11": 4, "12": 2, "13": 4, "14": 4, "15": 3, "16": 2, "17": 3, "18": 1, "19": 3, "20": 2, "21": 3, "22": 1, "23": 3, "24": 4, "25": 4, "26": 2, "27": 1, "28": 4, "29": 4, "30": 4, "31": 2, "32": 1, "33": 4, "34": 3, "35": 4, "36": 1, "37": 3, "38": 2, "39": 4, "40": 2, "41": 1, "42": 4, "43": 3, "44": 3, "45": 3, "46": 3, "47": 2, "48": 4, "49": 1, "50": 4, "51": 2, "52": 4, "53": 3, "54": 2, "55": 3, "56": 3, "57": 4, "58": 3, "59": 3, "60": 2, "61": 4, "62": 1, "63": 3, "64": 1, "65": 2, "66": 3, "67": 2, "68": 2, "69": 2, "70": 1, "71": 4, "72": 2, "73": 4, "74": 3, "75": 2, "76": 3, "77": 4, "78": 2, "79": 1, "80": 2, "81": 4, "82": 1, "83": 2, "84": 1, "85": 3, "86": 3, "87": 1, "88": 4, "89": 1, "90": 1, "91": 2, "92": 4, "93": 4, "94": 1, "95": 4, "96": 1, "97": 1, "98": 4, "99": 3, "100": 4}}, "شیمی": {"فصل ۱": {"1": 3, "2": 1, "3": 4, "4": 2, "5": 1, "6": 3, "7": 2, "8": 4, "9": 4, "10": 1, "11": 2, "12": 3, "13": 4, "14": 4, "15": 3, "16": 4, "17": 2, "18": 2, "19": 3, "20": 4, "21": 2, "22": 3, "23": 4, "24": 4, "25": 3, "26": 3, "27": 3, "28": 1, "29": 3, "30": 4, "31": 3, "32": 4, "33": 1, "34": 1, "35": 4, "36": 3, "37": 2, "38": 3, "39": 1, "40": 3, "41": 3, "42": 3, "43": 1, "44": 3, "45": 4, "46": 2, "47": 1, "48": 3, "49": 2, "50": 3, "51": 1, "52": 3, "53": 4, "54": 2, "55": 1, "56": 1, "57": 3, "58": 1, "59": 3, "60": 1, "61": 4}}};
+let subject='هندسه';
+const chapters={
+'هندسه':['کلید فعلی'],
+'حسابان':['فصل ۱','فصل ۲','فصل ۳','فصل ۴','فصل ۵'],
+'شیمی':['فصل ۱','فصل ۲','فصل ۳'],
+'فیزیک':['در انتظار پاسخنامه']
+};
+const $=id=>document.getElementById(id);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function currentKeys(){const ch=chapters[subject][+$('chapter').value]||chapters[subject][0];return (banks[subject]||{})[ch]||{}}
+function refreshBankInfo(){
+ const ch=chapters[subject][+$('chapter').value]||chapters[subject][0];
+ const keys=currentKeys(), nums=Object.keys(keys).map(Number).sort((a,b)=>a-b);
+ $('bankinfo').textContent=nums.length
+ ?`درس: ${subject} | ${ch} | کلیدهای واردشده: ${fa(nums[0])} تا ${fa(nums[nums.length-1])} | تعداد: ${fa(nums.length)}`
+ :`درس: ${subject} | ${ch} | کلید این بخش هنوز وارد نشده است.`;
+ $('questions').innerHTML='';$('result').hidden=true;
+}
+function updateInfo(){
+ $('chapter').innerHTML=chapters[subject].map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+ $('chapterWrap').style.display=subject==='فیزیک'?'none':'block';
+ refreshBankInfo();
+}
+$('chapter').addEventListener('change',refreshBankInfo);
+document.querySelectorAll('.subj').forEach(btn=>btn.addEventListener('click',()=>{
+ subject=btn.dataset.sub;
+ document.querySelectorAll('.subj').forEach(x=>x.classList.toggle('active',x===btn));
+ updateInfo();
+}));
+function make(){
+ const a=+$('start').value,b=+$('end').value,keys=currentKeys();
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b-a>299){alert('بازه نامعتبر است؛ حداکثر ۳۰۰ سؤال در هر نوبت.');return}
+ if(!Object.keys(keys).length){alert('کلید این فصل هنوز وارد نشده است.');return}
+ const missing=[];for(let n=a;n<=b;n++)if(!keys[n])missing.push(n);
+ if(missing.length){alert('کلید این تست‌ها هنوز در بانک نیست.');return}
+ const box=$('questions');box.innerHTML='';
+ for(let n=a;n<=b;n++){
+  const q=document.createElement('div');q.className='q';
+  q.innerHTML='<div class="qhead">سؤال '+fa(n)+'</div><div class="opts">'+[1,2,3,4].map(v=>`<label><input type="radio" name="q${n}" value="${v}"> ${fa(v)}</label>`).join('')+'</div>';
+  box.appendChild(q);
+ }
+ $('result').hidden=true;
+}
+function grade(){
+ const a=+$('start').value,b=+$('end').value,keys=currentKeys();
+ if(!$('questions').children.length){alert('ابتدا یک بازه معتبر بساز.');return}
+ let c=0,w=0,z=0,wrong=[],blank=[];
+ for(let n=a;n<=b;n++){
+  const selected=document.querySelector(`input[name="q${n}"]:checked`);
+  if(!selected){z++;blank.push(n)}
+  else if(+selected.value===+keys[n])c++;
+  else{w++;wrong.push(n)}
+ }
+ const total=b-a+1,percent=((3*c-w)/(3*total))*100;
+ $('correct').textContent=fa(c);$('wrong').textContent=fa(w);$('blank').textContent=fa(z);
+ $('percent').textContent=fa(Math.round(percent*100)/100)+'٪';
+ $('details').textContent='شماره غلط‌ها: '+(wrong.length?wrong.map(fa).join('، '):'ندارد')+' | نزده‌ها: '+(blank.length?blank.map(fa).join('، '):'ندارد');
+ $('result').hidden=false;
+}
+$('make').onclick=make;$('grade').onclick=grade;
+$('clear').onclick=()=>{document.querySelectorAll('#questions input').forEach(x=>x.checked=false);$('result').hidden=true};
+
+// Answer-key bank manager: on-screen keypad restricted to choices 1–4.
+let bankDraft = {};
+let bankDraftRange = null;
+const BANK_STORAGE_KEY = 'azmoonYarAnswerBanks_v1';
+function loadSavedBanks(){
+  try{
+    const saved=localStorage.getItem(BANK_STORAGE_KEY);
+    if(saved){
+      const parsed=JSON.parse(saved);
+      for(const s of Object.keys(parsed||{})){
+        banks[s]=banks[s]||{};
+        for(const ch of Object.keys(parsed[s]||{})){
+          banks[s][ch]={...(banks[s][ch]||{}),...(parsed[s][ch]||{})};
+        }
+      }
+    }
+  }catch(e){console.warn('Could not load saved answer bank',e)}
+}
+function persistBanks(){
+  // Store the complete bank so existing keys and newly entered keys travel together.
+  localStorage.setItem(BANK_STORAGE_KEY,JSON.stringify(banks));
+}
+function initBankManager(){
+  const ss=$('bankSubject'), cc=$('bankChapter');
+  ss.innerHTML=Object.keys(chapters).filter(s=>s!=='آمار و احتمال').map(s=>`<option value="${s}">${s}</option>`).join('');
+  function fillChapters(){
+    const s=ss.value;
+    cc.innerHTML=(chapters[s]||[]).map((ch,i)=>`<option value="${i}">${ch}</option>`).join('');
+  }
+  ss.addEventListener('change',fillChapters);
+  fillChapters();
+}
+function bankChapterName(){
+  return (chapters[$('bankSubject').value]||[])[+$('bankChapter').value]||'';
+}
+function renderBankProgress(){
+  const total=bankDraftRange?bankDraftRange.end-bankDraftRange.start+1:0;
+  const count=Object.keys(bankDraft).length;
+  $('bankProgress').textContent=bankDraftRange
+    ?`پاسخ‌های انتخاب‌شده: ${fa(count)} از ${fa(total)} | تست‌های ${fa(bankDraftRange.start)} تا ${fa(bankDraftRange.end)}`
+    :'هنوز صفحه ورود ساخته نشده است.';
+}
+function focusNextBankQuestion(after){
+  if(!bankDraftRange)return;
+  for(let n=after+1;n<=bankDraftRange.end;n++){
+    if(!(n in bankDraft)){focusBankQuestion(n);return}
+  }
+  renderBankProgress();
+}
+function focusBankQuestion(n){
+  document.querySelectorAll('.bank-q').forEach(el=>el.classList.toggle('active',+el.dataset.q===n));
+  const el=document.querySelector(`.bank-q[data-q="${n}"]`);
+  if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function normalizeAnswerSequence(raw){
+  const map={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','٠':'0','١':'1','٢':'2','٣':'3','٤':'4'};
+  return Array.from(raw||'').map(ch=>map[ch]??ch).join('').replace(/[\s،,؛;]/g,'');
+}
+function applyBankSequence(){
+  if(!bankDraftRange){$('sequenceStatus').textContent='ابتدا بازهٔ تست را بساز.';return}
+  const raw=$('bankSequence').value;
+  const seq=normalizeAnswerSequence(raw);
+  const expected=bankDraftRange.end-bankDraftRange.start+1;
+  const invalid=Array.from(seq).find(ch=>!/[1-4-]/.test(ch));
+  if(invalid){
+    $('sequenceStatus').textContent=`کاراکتر نامعتبر «${invalid}» وجود دارد. فقط ارقام ۱ تا ۴ و خط تیره مجازند.`;
+    return;
+  }
+  if(seq.length!==expected){
+    $('sequenceStatus').textContent=`تعداد پاسخ‌ها ${fa(seq.length)} است، اما بازه ${fa(expected)} تست دارد. چیزی اعمال نشد.`;
+    return;
+  }
+  bankDraft={};
+  for(let i=0;i<seq.length;i++){
+    const n=bankDraftRange.start+i;
+    bankDraft[n]=seq[i]==='-'?null:Number(seq[i]);
+  }
+  document.querySelectorAll('.bank-q').forEach(card=>updateBankCard(card,+card.dataset.q));
+  renderBankProgress();
+  $('sequenceStatus').textContent=`${fa(expected)} پاسخ با موفقیت روی تست‌های ${fa(bankDraftRange.start)} تا ${fa(bankDraftRange.end)} اعمال شد. می‌توانی موارد را با صفحه‌کلید چهارگزینه‌ای هم اصلاح کنی.`;
+  focusBankQuestion(bankDraftRange.start);
+}
+$('applyBankSequence').addEventListener('click',applyBankSequence);
+
+// رشته پاسخ فقط از طریق صفحه‌کلید داخلی سایت تغییر می‌کند؛ کیبورد سیستم باز نمی‌شود.
+$('sequenceKeypad').addEventListener('click',e=>{
+  const key=e.target.closest('button');
+  if(!key)return;
+  const input=$('bankSequence');
+  if(key.dataset.sequenceKey){
+    input.value+=key.dataset.sequenceKey;
+  }else if(key.dataset.sequenceAction==='backspace'){
+    input.value=Array.from(input.value).slice(0,-1).join('');
+  }else if(key.dataset.sequenceAction==='clear'){
+    input.value='';
+  }else if(key.dataset.sequenceAction==='skip'){
+    input.value+='-';
+  }
+  $('sequenceStatus').textContent='رشته پاسخ: '+(input.value||'هنوز چیزی وارد نشده است.');
+});
+
+function buildBankGrid(){
+  const start=+$('bankStart').value,end=+$('bankEnd').value;
+  if(!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end-start>299){
+    alert('بازه نامعتبر است؛ در هر نوبت حداکثر ۳۰۰ تست می‌توان ساخت.');return;
+  }
+  bankDraft={};bankDraftRange={start,end};$('bankSequence').value='';$('sequenceStatus').textContent='پاسخ‌ها را به ترتیب وارد کن؛ تعداد باید دقیقاً با بازه برابر باشد.';
+  const grid=$('bankGrid');grid.innerHTML='';
+  for(let n=start;n<=end;n++){
+    const card=document.createElement('div');card.className='bank-q';card.dataset.q=n;
+    const head=document.createElement('div');head.className='bank-qhead';
+    head.innerHTML=`<span>تست ${fa(n)}</span><span class="muted" data-state>—</span>`;
+    const pad=document.createElement('div');pad.className='keypad';
+    [1,2,3,4].forEach(v=>{
+      const b=document.createElement('button');b.type='button';b.className='keybtn';b.textContent=fa(v);
+      b.setAttribute('aria-label',`گزینه ${v} برای تست ${n}`);
+      b.addEventListener('click',()=>{
+        bankDraft[n]=v;updateBankCard(card,n);renderBankProgress();focusNextBankQuestion(n);
+      });
+      pad.appendChild(b);
+    });
+    const skip=document.createElement('button');skip.type='button';skip.className='skipbtn';skip.textContent='بدون پاسخ';
+    skip.addEventListener('click',()=>{
+      bankDraft[n]=null;updateBankCard(card,n);renderBankProgress();focusNextBankQuestion(n);
+    });
+    card.append(head,pad,skip);
+    card.addEventListener('click',e=>{if(e.target===card||e.target===head)focusBankQuestion(n)});
+    grid.appendChild(card);
+  }
+  renderBankProgress();
+  if(start<=end)focusBankQuestion(start);
+  $('bankSaveStatus').textContent='پاسخ‌ها هنوز ذخیره نشده‌اند. پس از تکمیل، «ذخیره در بانک پاسخنامه» را بزن.';
+}
+function updateBankCard(card,n){
+  const value=bankDraft[n];
+  card.classList.add('done');
+  card.querySelector('[data-state]').textContent=value===null?'بدون پاسخ':`گزینه ${fa(value)}`;
+  card.querySelectorAll('.keybtn').forEach((b,i)=>b.classList.toggle('chosen',value===i+1));
+}
+function saveBankDraft(){
+  if(!bankDraftRange){alert('ابتدا صفحه ورود را بساز.');return}
+  const {start,end}=bankDraftRange;
+  const missing=[];
+  for(let n=start;n<=end;n++)if(!(n in bankDraft))missing.push(n);
+  if(missing.length){
+    alert(`هنوز ${fa(missing.length)} تست تعیین تکلیف نشده است. اولین مورد: تست ${fa(missing[0])}`);
+    focusBankQuestion(missing[0]);return;
+  }
+  const s=$('bankSubject').value,ch=bankChapterName();
+  banks[s]=banks[s]||{};banks[s][ch]=banks[s][ch]||{};
+  const existing=[];
+  for(let n=start;n<=end;n++)if(banks[s][ch][n]!==undefined)existing.push(n);
+  if(existing.length&&!confirm(`${fa(existing.length)} پاسخ در این بازه از قبل وجود دارد. جایگزین شوند؟`))return;
+  for(let n=start;n<=end;n++){
+    if(bankDraft[n]===null)delete banks[s][ch][n];
+    else banks[s][ch][n]=bankDraft[n];
+  }
+  try{
+    persistBanks();
+    $('bankSaveStatus').textContent=`ذخیره شد: ${s}، ${ch}، تست‌های ${fa(start)} تا ${fa(end)}.`;
+    if(subject===s)refreshBankInfo();
+  }catch(e){
+    $('bankSaveStatus').textContent='ذخیره در مرورگر انجام نشد؛ از پشتیبان‌گیری JSON استفاده کن.';
+    alert('ذخیره‌سازی مرورگر با خطا روبه‌رو شد. لطفاً از پشتیبان‌گیری JSON استفاده کن.');
+  }
+}
+function exportBank(){
+  const blob=new Blob([JSON.stringify(banks,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='azmoon-yar-answer-bank.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importBankFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data||typeof data!=='object')throw new Error('invalid');
+      for(const s of Object.keys(data)){
+        if(!chapters[s])continue;
+        banks[s]=banks[s]||{};
+        for(const ch of Object.keys(data[s]||{})){
+          banks[s][ch]={...(banks[s][ch]||{}),...(data[s][ch]||{})};
+        }
+      }
+      persistBanks();refreshBankInfo();
+      $('bankSaveStatus').textContent='بانک پاسخنامه از فایل پشتیبان بازیابی شد.';
+      alert('بازیابی بانک با موفقیت انجام شد.');
+    }catch(e){alert('فایل پشتیبان معتبر نیست.')}
+  };
+  reader.readAsText(file);
+}
+$('buildBankGrid').addEventListener('click',buildBankGrid);
+$('saveBank').addEventListener('click',saveBankDraft);
+$('clearBankGrid').addEventListener('click',()=>{
+  if(!bankDraftRange)return;
+  bankDraft={};document.querySelectorAll('.bank-q').forEach(card=>{
+    card.classList.remove('done');
+    card.querySelector('[data-state]').textContent='—';
+    card.querySelectorAll('.keybtn').forEach(b=>b.classList.remove('chosen'));
+  });
+  renderBankProgress();
+});
+$('exportBank').addEventListener('click',exportBank);
+$('importBank').addEventListener('click',()=>$('importBankFile').click());
+$('importBankFile').addEventListener('change',e=>importBankFile(e.target.files[0]));
+loadSavedBanks();
+initBankManager();
+
+updateInfo();make();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker registration failed:', err));
+  });
+}
+</script></body></html>
